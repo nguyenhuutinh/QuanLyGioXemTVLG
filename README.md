@@ -32,12 +32,12 @@ Mở bằng trình duyệt khi điện thoại bắt Wi-Fi ở nhà, có mã PIN
 | Nút | Tác dụng |
 |---|---|
 | **15 · 30 · 45 · 60**, hoặc số khác | Bỏ số cũ, từ lúc bấm con còn đúng chừng ấy phút |
-| **Thêm 30 phút** | Cộng thêm vào số đang còn |
+| **Cộng thêm 30 phút** | Cộng thêm vào số đang còn |
 | **Người lớn đang xem** | Ngừng tính giờ. Tự hết sau 3 tiếng, hoặc khi TV tắt 10 phút |
-| **Tắt TV ngay / Bật TV** | Tắt qua mạng, bật bằng Wake-on-LAN |
-| **Thôi bắt chọn số phút** | Tắt hoặc bật bảng chọn ở mục 4 |
+| **Tắt TV / Bật TV** | Tắt qua mạng, bật bằng Wake-on-LAN |
+| **Hỏi số phút khi mở YouTube** | Bật hoặc tắt bảng chọn ở mục 4 |
 
-Bên dưới là danh sách hôm nay con xem app nào, bao lâu.
+Khối đầu trang đổi màu theo tình trạng: chàm là đang tính giờ cho con, xanh ngọc là người lớn xem, đỏ là hết giờ. Có sẵn nền tối. Bên dưới là danh sách hôm nay con xem app nào, bao lâu.
 
 ### 3. Đồng hồ đếm ngược ở góc TV
 
@@ -67,7 +67,7 @@ Mở YouTube là bảng này đè lên. Con chọn 5, 10 hoặc 15 phút bằng 
 
 ### 6. Tự lo phần lặt vặt
 
-- TV đổi địa chỉ IP thì tự tìm lại.
+- TV đổi địa chỉ IP thì tự tìm lại. TV vừa cắm dây vừa bắt Wi-Fi cũng nhận ra.
 - App trên TV bị xoá thì tự cài lại, nếu Developer Mode vẫn bật.
 - Tự gia hạn phiên Developer Mode trước khi hết hạn 1000 giờ.
 - Sửa sai file cài đặt thì giữ mức cũ và báo trên trang điều khiển.
@@ -167,7 +167,7 @@ Gỡ xong thì tự xoá thư mục `GioXemTV` và hai app **Giờ xem TV**, **C
 
 - Trang điều khiển chỉ nhận máy trong mạng nhà. Sai PIN 5 lần thì khoá 10 phút.
 - Trang dùng HTTP thường, không mã hoá. Chỉ dùng trong mạng nhà, **đừng mở cổng ra Internet**.
-- Máy khác trong nhà hỏi được số phút còn lại mà không cần PIN, vì app trên TV cần số đó. Mọi lệnh thay đổi giờ đều cần PIN, trừ việc chọn 5/10/15 phút, chỉ nhận từ chính TV.
+- Máy khác trong nhà hỏi được số phút còn lại mà không cần PIN, vì app trên TV cần số đó. Mọi lệnh thay đổi giờ đều cần PIN, trừ việc chọn 5/10/15 phút, chỉ nhận từ chính TV (theo địa chỉ hoặc mã riêng của app trên TV).
 - Mã PIN, khoá ghép TV, mã Developer Mode và nhật ký nằm trong `du_lieu/`, đã được `.gitignore` chặn. Đừng gửi thư mục này cho ai hay đính kèm vào Issue.
 - Chương trình chỉ ra Internet để gọi LG gia hạn Developer Mode và để tải công cụ cài app của LG.
 
