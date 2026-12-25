@@ -46,7 +46,20 @@ class TestKhoiDong(CoDongHo):
         self.gia.app = NHA
         self.troi(3)
         (_, tham_so), = self.mo_dh()
-        self.assertEqual(tham_so, {"url": "http://127.0.0.1:8787/dong-ho"})
+        self.assertEqual(tham_so, {"url": "http://127.0.0.1:8787/dong-ho?ma=" + self.dv.ma_app})
+
+    def test_tv_goi_tu_dia_chi_thu_hai_thi_nhan_ra_nho_ma(self):
+        """TV cắm dây và bắt Wi-Fi cùng lúc: hỏi giờ từ địa chỉ lạ thì đừng mở lại đồng hồ hoài."""
+        self.gia.app = NHA
+        for _ in range(40):
+            self.troi(3)
+            self.dv.dong_ho.app_hoi("192.168.1.99", self.dv.ma_app)
+        self.assertEqual(len(self.mo_dh()), 1)
+        self.assertEqual(self.dv.trang_thai()["dong_ho"], "chay")
+
+    def test_ma_app_giu_nguyen_khi_khoi_dong_lai(self):
+        cu = self.dv.ma_app
+        self.assertEqual(self.mo().ma_app, cu)
 
     def test_dang_xem_youtube_thi_khong_ngat_ngang(self):
         self.gia.app = NHA

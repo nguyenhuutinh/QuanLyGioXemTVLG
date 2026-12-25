@@ -1,8 +1,10 @@
 """Vòng chạy nền: hỏi TV, áp luật, lưu sổ giờ."""
 import contextlib
+import hmac
 import json
 import logging
 import os
+import secrets
 import tempfile
 import threading
 import time
@@ -68,6 +70,7 @@ class DichVu:
         self._doc_cau_hinh()
         self.noi = doc_json(self._f("ket_noi.json")) or {}
         self._ten = dict(self.noi.get("ten_app") or {})
+        self.ma_app = self._lay_ma_app()
         self.tv = self._tao_tv(self.noi.get("ip"), self.noi.get("khoa"))
         self.dong_ho = DongHo(self)
         self.chon = ChonGio(self, doc_json, ghi_json)
@@ -175,8 +178,26 @@ class DichVu:
             ghi_json(self._f("ket_noi.json"), self.noi)
 
     def dia_chi_mac_mini(self, duong):
-        """Địa chỉ để app trên TV gọi về."""
-        return "http://%s:%d%s" % (self.tv.ip_minh(), int(self.cau_hinh.get("cong_web") or 8787), duong)
+        """Địa chỉ để app trên TV gọi về, kèm mã để biết đúng là app của mình gọi."""
+        return "http://%s:%d%s?ma=%s" % (self.tv.ip_minh(), int(self.cau_hinh.get("cong_web") or 8787), duong, self.ma_app)
+
+    def _lay_ma_app(self):
+        try:
+            ma = (doc_json(self._f("ma_app.json")) or {}).get("ma")
+        except (OSError, ValueError, AttributeError):
+            ma = None
+        if not isinstance(ma, str) or len(ma) < 16:
+            ma = secrets.token_hex(16)
+            try:
+                ghi_json(self._f("ma_app.json"), {"ma": ma})
+            except OSError as e:
+                log.error("Không lưu được mã của app trên TV: %s", e)
+        return ma
+
+    def tu_tv(self, ip, ma=""):
+        """TV vừa cắm dây vừa bắt Wi-Fi có thể gọi về từ địa chỉ khác địa chỉ mình đang nối, nên tin mã trước."""
+        return hmac.compare_digest(str(ma or "").encode(), self.ma_app.encode()) \
+            or ip in (self.noi.get("ips") or [self.noi.get("ip")])
 
     # --- bật TV từ xa ---
 

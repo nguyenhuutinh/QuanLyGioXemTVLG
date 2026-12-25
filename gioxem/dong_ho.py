@@ -179,10 +179,10 @@ class DongHo:
     def _con_hoi(self, now):
         return self._hoi_luc is not None and now - self._hoi_luc < IM_QUA
 
-    def app_hoi(self, ip):
+    def app_hoi(self, ip, ma=""):
         """App trên TV hỏi số phút còn lại. Ai trong nhà hỏi cũng được nên chỉ trả đúng con số."""
         dv, now = self.dv, self.dv.gio()
-        if ip in (dv.noi.get("ips") or [dv.noi.get("ip")]):
+        if dv.tu_tv(ip, ma):
             self._hoi_luc, self._im, self._mat_dev = now, 0, False
         with dv.khoa:
             nguoi_lon = dv.luat.dang_nguoi_lon(now)

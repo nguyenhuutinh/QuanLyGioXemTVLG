@@ -147,12 +147,9 @@ class ChonGio:
 
     # --- bảng gọi về ---
 
-    def _tu_tv(self, ip):
-        return ip in (self.dv.noi.get("ips") or [self.dv.noi.get("ip")])
-
-    def app_hoi(self, ip):
+    def app_hoi(self, ip, ma=""):
         now = self.dv.gio()
-        if self._tu_tv(ip):
+        if self.dv.tu_tv(ip, ma):
             self._mo_lan, self._mo_luc = 0, None
         return self._du_lieu(now)
 
@@ -164,17 +161,17 @@ class ChonGio:
                 d.update(het=het, phut=l.phien_phut, gio=[l.cau_hinh.bat_dau, l.cau_hinh.ket_thuc])
             return d
 
-    def chon_tiep(self, ip):
-        if not self._tu_tv(ip):
+    def chon_tiep(self, ip, ma=""):
+        if not self.dv.tu_tv(ip, ma):
             raise ValueError("Chỉ chọn được trên TV")
         with self.dv.khoa:
             self.dv.luat.chon_tiep(self.dv.gio())
         log.info("Con bấm Chọn tiếp")
         self.dv.co_lenh.set()
 
-    def chon(self, ip, phut):
+    def chon(self, ip, phut, ma=""):
         """Không có PIN, nhưng chỉ nhận từ TV và chỉ chọn được trong số giờ con đang có."""
-        if not self._tu_tv(ip):
+        if not self.dv.tu_tv(ip, ma):
             raise ValueError("Chỉ chọn được trên TV")
         with self.dv.khoa:
             self.dv.luat.chon(self.dv.gio(), phut)

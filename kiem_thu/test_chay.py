@@ -152,7 +152,8 @@ class TestChay(unittest.TestCase):
         self.nen()
         cong = self.json("cau_hinh.json")["cong_web"]
         self.assertTrue(cho(lambda: self.gia.da_mo, 20))
-        self.assertEqual(self.gia.da_mo[0][1]["url"], "http://127.0.0.1:%d/dong-ho" % cong)
+        self.assertEqual(self.gia.da_mo[0][1]["url"],
+                         "http://127.0.0.1:%d/dong-ho?ma=%s" % (cong, self.json("ma_app.json")["ma"]))
         with urllib.request.urlopen(self.gia.da_mo[0][1]["url"]) as tl:      # app trên TV hỏi
             self.assertTrue(json.load(tl)["hien"])
         r = self.lenh("xem-dong-ho")

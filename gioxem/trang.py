@@ -5,6 +5,7 @@ import ipaddress
 import json
 import os
 import secrets
+import urllib.parse
 from http.cookies import CookieError, SimpleCookie
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
@@ -78,30 +79,37 @@ def mo_trang(dv, dia_chi):
         def _ip(self):
             return self.client_address[0].replace("::ffff:", "")
 
+        def _tach(self):
+            """(đường dẫn, mã app trên TV gửi kèm)"""
+            duong, _, hoi = self.path.partition("?")
+            return duong, urllib.parse.parse_qs(hoi).get("ma", [""])[0]
+
         def do_GET(self):
+            duong, ma = self._tach()
             if not trong_nha(self.client_address[0]):
                 return self._dap(403)
             if self.path == "/":
                 return self._dap(200, than=html, loai="text/html")
-            if self.path == "/dong-ho":      # app trên TV hỏi, không có PIN nên chỉ trả số giây còn lại
-                return self._dap(200, dv.dong_ho.app_hoi(self._ip()), them=GOC_NAO_CUNG_DUOC)
-            if self.path == "/chon":         # bảng chọn giờ trên TV hỏi có những mức nào
-                return self._dap(200, dv.chon.app_hoi(self._ip()), them=GOC_NAO_CUNG_DUOC)
+            if duong == "/dong-ho":      # app trên TV hỏi, không có PIN nên chỉ trả số giây còn lại
+                return self._dap(200, dv.dong_ho.app_hoi(self._ip(), ma), them=GOC_NAO_CUNG_DUOC)
+            if duong == "/chon":         # bảng chọn giờ trên TV hỏi có những mức nào
+                return self._dap(200, dv.chon.app_hoi(self._ip(), ma), them=GOC_NAO_CUNG_DUOC)
             if self.path == "/trang-thai":
                 return self._dap(200, dv.trang_thai()) if self._da_vao() else self._dap(401)
             return self._dap(404)
 
         def do_POST(self):
-            if self.path == "/chon" and trong_nha(self.client_address[0]):      # chỉ nhận từ TV, xem ChonGio.chon
+            duong, ma = self._tach()
+            if duong == "/chon" and trong_nha(self.client_address[0]):      # chỉ nhận từ TV, xem ChonGio.chon
                 than = self._than()
                 try:
                     if than.get("tiep"):
-                        dv.chon.chon_tiep(self._ip())
+                        dv.chon.chon_tiep(self._ip(), ma)
                     else:
-                        dv.chon.chon(self._ip(), than.get("phut"))
+                        dv.chon.chon(self._ip(), than.get("phut"), ma)
                 except ValueError as e:
                     return self._dap(400, {"loi": str(e)}, them=GOC_NAO_CUNG_DUOC)
-                return self._dap(200, dv.chon.app_hoi(self._ip()), them=GOC_NAO_CUNG_DUOC)
+                return self._dap(200, dv.chon.app_hoi(self._ip(), ma), them=GOC_NAO_CUNG_DUOC)
             # Đầu X-Gio-Xem chặn trang web khác gửi lệnh hộ
             if not trong_nha(self.client_address[0]) or self.headers.get("X-Gio-Xem") != "1":
                 return self._dap(403)

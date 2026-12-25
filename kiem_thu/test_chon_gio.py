@@ -41,7 +41,15 @@ class TestBangChon(Bang):
     def test_mo_youtube_thi_hien_bang_kem_cac_muc(self):
         self.mo_youtube()
         self.assertEqual(self.gia.app, APP)
-        self.assertEqual(self.bang(), [(APP, {"url": "http://127.0.0.1:8787/chon", "muc": [5, 10, 15], "con": 60})])
+        self.assertEqual(self.bang(), [(APP, {"url": "http://127.0.0.1:8787/chon?ma=" + self.dv.ma_app, "muc": [5, 10, 15], "con": 60})])
+
+    def test_chon_tu_dia_chi_thu_hai_cua_tv(self):
+        self.mo_youtube()
+        for ma in ("", "sai", "sai-có-dấu"):
+            with self.assertRaises(ValueError):
+                self.dv.chon.chon("192.168.1.99", 5, ma)
+        self.dv.chon.chon("192.168.1.99", 5, self.dv.ma_app)
+        self.assertEqual(self.phut(), 5)
 
     def test_app_khac_thi_khong_hoi(self):
         self.gia.app = HDMI
@@ -374,10 +382,10 @@ class TestDuongMang(Bang):
         self.addCleanup(sv.shutdown)
         self.cong = sv.server_address[1]
 
-    def goi(self, cach, than=None):
+    def goi(self, cach, than=None, hoi=""):
         c = http.client.HTTPConnection("127.0.0.1", self.cong, timeout=5)
         self.addCleanup(c.close)
-        c.request(cach, "/chon", than, {"Content-Type": "text/plain"} if than else {})
+        c.request(cach, "/chon" + hoi, than, {"Content-Type": "text/plain"} if than else {})
         r = c.getresponse()
         return r.status, json.loads(r.read() or b"{}"), r.getheader("Access-Control-Allow-Origin")
 
@@ -385,6 +393,14 @@ class TestDuongMang(Bang):
         self.mo_youtube()
         self.assertEqual(self.goi("GET"), (200, {"muc": [5, 10, 15], "con": 60}, "*"))
         self.assertEqual(self.goi("POST", '{"phut": 10}')[::2], (200, "*"))
+        self.assertEqual(self.dv.luat.phien, 600)
+
+    def test_tv_goi_tu_dia_chi_la_kem_ma_trong_duong_dan(self):
+        self.mo_youtube()
+        self.dv.noi["ips"] = ["192.168.1.50"]
+        self.assertEqual(self.goi("POST", '{"phut": 10}')[0], 400)
+        self.assertEqual(self.goi("POST", '{"phut": 10}', "?ma=sai")[0], 400)
+        self.assertEqual(self.goi("POST", '{"phut": 10}', "?ma=" + self.dv.ma_app)[0], 200)
         self.assertEqual(self.dv.luat.phien, 600)
 
     def test_bam_chon_tiep_tren_man_che(self):
