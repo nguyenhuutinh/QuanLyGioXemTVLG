@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Chọn giờ YouTube</title>
+<style>
+/* Hình 3D dựng sẵn trong Blender (dung_3d/ve_chon.py). Khung vẽ 1920x1080, xem từ xa nên mọi thứ đều to. */
+@font-face{font-family:Baloo;src:url(h/baloo.woff2)}
+html,body{margin:0;height:100%;overflow:hidden;background:#232878;color:#fff6e6;font-family:Baloo,sans-serif}
+body{display:flex;flex-direction:column;align-items:center;justify-content:center;user-select:none}
+h1{margin:0 0 66px;font-size:88px;line-height:1.15;font-weight:400}
+#chon{display:flex;flex-direction:column;align-items:center}
+#ds{display:flex;gap:64px}
+.o{position:relative;width:420px;height:500px;transform:scale(.92);opacity:.78;transition:transform .18s ease-out,opacity .18s;cursor:pointer}
+.o.co{transform:scale(1.08);opacity:1;z-index:1}
+.nen{position:absolute;left:-40px;top:-40px;width:500px;height:580px;transition:opacity .18s}
+.sang{opacity:0}.co .sang{opacity:1}
+.dho{position:absolute;left:40px;top:-24px;width:340px;height:380px}
+.dho>img{position:absolute;left:0;top:0;width:100%;height:100%}
+.dho .num{left:142px;top:132px;width:56px;height:56px}
+.banh{position:absolute;left:108px;top:106px;width:124px;height:113.2px;border-radius:50%;background:conic-gradient(#19a583 0,#19a583 var(--g),rgba(0,0,0,0) calc(var(--g) + 1deg))}
+.so{position:absolute;left:-10px;right:10px;top:238px;display:flex;justify-content:center;align-items:center}
+.so img{width:168px;height:208px;margin:0 -31px}
+.so img.phut{width:182px;height:125px;margin:44px -24px 0 -2px}
+.duoi{margin:64px 0 0;font-size:46px;line-height:1.3;color:#c9cdf6}
+.xong .o:not(.co){opacity:.25}
+/* Màn che hết giờ: nền tối, để yên một phút thì mờ đi và nhích chỗ, cho OLED đỡ lưu ảnh */
+body.het{background:#12153f}
+#che{display:none;flex-direction:column;align-items:center;text-align:center;transition:opacity 3s,transform 3s}
+.het #che{display:flex}.het #chon{display:none}
+.het.mo #che{opacity:.4}
+#che h1{margin:-6px 0 0;font-size:112px}
+#che p{margin:14px 0 0;font-size:52px;line-height:1.35;color:#c9cdf6}
+#che .to{position:relative;width:510px;height:570px;margin:-70px 0 -60px;transform-origin:50% 60%;animation:lac 1.6s ease-in-out 4}
+#che .to img{position:absolute;left:0;top:0;width:100%;height:100%}
+#che .to .num{left:213px;top:198px;width:84px;height:84px}
+@keyframes lac{0%,60%,100%{transform:rotate(0)}68%,84%{transform:rotate(-7deg)}76%,92%{transform:rotate(7deg)}}
+#tiep{display:none;margin:44px 0 0;padding:20px 64px 14px;border:0;border-radius:60px;font:inherit;font-size:54px;line-height:1.25;color:#fff6e6;background:#0e9a78;box-shadow:inset 0 5px 0 rgba(255,255,255,.28),inset 0 -8px 0 rgba(0,0,0,.2),0 16px 30px rgba(0,0,0,.4);outline:0;cursor:pointer}
+.tiep #tiep{display:block}
+</style>
+</head>
+<body>
+<div id="chon"><h1 id="hoi">Con xem YouTube mấy phút?</h1>
+<div id="ds" role="listbox"></div>
+<p class="duoi" id="duoi"></p></div>
+<div id="che" role="alert"><div class="to"><img src="h/dongho.webp" alt=""><img class="num" src="h/num.webp" alt=""></div>
+<h1>Hết giờ xem TV rồi</h1><p id="vi"></p><button id="tiep">Chọn tiếp</button></div>
+<script>
+/* Một app, hai màn hình, Mac mini quyết hiện cái nào:
+   - bảng chọn: YouTube vừa mở thì đè lên, chọn xong Mac mini mở lại YouTube;
+   - màn che (dữ liệu có "het"): hết giờ thì phủ lên app đang xem, thoát ra là Mac mini phủ lại. */
+(function(){
+  'use strict';
+  var sys=window.webOSSystem||window.PalmSystem||null, $=function(i){return document.getElementById(i)};
+  var url='', muc=[], con=0, o=0, dang=false, hen=0, het='', cu='', yen=0;
+  var HOI='Con xem YouTube mấy phút?';
+
+  function hinh(ten,lop){var e=new Image();e.src='h/'+ten+'.webp';e.alt='';if(lop)e.className=lop;return e}
+  function hang(phut){
+    var d=document.createElement('div');d.className='so';
+    String(phut).split('').forEach(function(k){d.appendChild(hinh('t'+k))});
+    d.appendChild(hinh('tphut','phut'));return d;
+  }
+  function ve(){
+    $('ds').textContent='';
+    muc.forEach(function(p,i){
+      var e=document.createElement('div'),dh=document.createElement('div'),b=document.createElement('div');
+      e.className='o';e.setAttribute('role','option');e.setAttribute('aria-label',p+' phút');
+      e.appendChild(hinh('o0','nen'));e.appendChild(hinh('o1','nen sang'));
+      dh.className='dho';b.className='banh';b.style.setProperty('--g',p*6+'deg');
+      dh.appendChild(hinh('dongho'));dh.appendChild(b);dh.appendChild(hinh('num','num'));e.appendChild(dh);
+      e.appendChild(hang(p));
+      e.onmouseenter=function(){toi(i)};e.onclick=function(){toi(i);chon()};
+      $('ds').appendChild(e);
+    });
+    $('duoi').textContent=muc.length?'Hôm nay con còn '+con+' phút.':'';
+    toi(Math.min(o,Math.max(0,muc.length-1)));
+  }
+  function toi(i){
+    if(dang||i<0||i>=muc.length)return;
+    o=i;[].forEach.call($('ds').children,function(e,k){e.classList.toggle('co',k===i);e.setAttribute('aria-selected',k===i)});
+  }
+  function goi(cach,than,xong,loi){
+    var x=new XMLHttpRequest();x.open(cach,url,true);x.timeout=5000;
+    x.onload=function(){var d=null;try{d=JSON.parse(x.responseText)}catch(e){}if(x.status===200)xong(d||{});else loi()};
+    x.onerror=x.ontimeout=loi;x.send(than);
+  }
+  function nha(chu){dang=false;document.body.classList.remove('xong');$('hoi').textContent=chu}
+  function che(d){
+    var g=d.gio||['',''];
+    $('vi').textContent=het==='ngoai_gio'?'Giờ xem TV là từ '+g[0]+' đến '+g[1]+'.'
+      :het==='phien'?(d.phut?'Con đã xem hết '+d.phut+' phút đã chọn.':'Con đã xem hết số phút lần này.')+' Hôm nay còn '+con+' phút.'
+      :'Hôm nay con xem đủ rồi, mai xem tiếp nhé.';
+  }
+  // Nhận dữ liệu từ Mac mini và hiện đúng màn hình; giống lần trước thì thôi
+  function nhan(d){
+    var k=JSON.stringify([d.het,d.phut,d.muc,d.con]);
+    if(!d.muc||k===cu)return;
+    var truoc=het;cu=k;muc=d.muc;con=d.con||0;het=d.het||'';
+    if(het)che(d);else{if(truoc)o=0;ve()}
+    if(het!==truoc)thuc();
+    document.body.classList.toggle('het',!!het);
+    document.body.classList.toggle('tiep',het==='phien');
+  }
+  function thuc(){yen=0;document.body.classList.remove('mo');$('che').style.transform=''}
+  function chon(){
+    if(dang||!muc.length)return;
+    dang=true;document.body.classList.add('xong');$('hoi').textContent='Đang mở YouTube...';
+    goi('POST',JSON.stringify({phut:muc[o]}),function(){
+      clearTimeout(hen);hen=setTimeout(function(){nha(HOI);hoi()},15000);      // YouTube không lên thì cho chọn lại
+    },function(){nha('Chưa được, con bấm lại nhé');hoi()});
+  }
+  function hoi(){if(url)goi('GET',null,function(d){
+    if(!dang)nhan(d);
+  },function(){})}
+  function tiep(){
+    if(dang||het!=='phien')return;
+    dang=true;
+    goi('POST','{"tiep":1}',function(d){dang=false;nhan(d)},function(){dang=false;hoi()});
+  }
+  function mo(p){
+    if(typeof p==='string'){try{p=JSON.parse(p)}catch(e){p={}}}
+    p=p||{};
+    try{if(p.url)localStorage.setItem('url',p.url);url=p.url||localStorage.getItem('url')||''}catch(e){url=p.url||url}
+    o=0;cu='';clearTimeout(hen);nha(HOI);nhan(p);hoi();
+  }
+  document.addEventListener('keydown',function(e){
+    var k=e.keyCode;
+    thuc();
+    if(het){if(k===13)tiep();e.preventDefault();return}      // đang che thì Back cũng không thoát
+    if(k===37)toi(o-1);else if(k===39)toi(o+1);else if(k===13)chon();
+    else if(k===461||k===27)window.close();
+    else return;
+    e.preventDefault();
+  });
+  // Bị app khác che (về Home, hoặc YouTube đã mở lại) thì đóng hẳn, lần sau Mac mini mở mới
+  document.addEventListener('visibilitychange',function(){if(document.hidden)window.close()});
+  document.addEventListener('webOSRelaunch',function(e){mo(e.detail||(sys&&sys.launchParams))});
+  $('tiep').onclick=tiep;
+  document.addEventListener('mousemove',thuc);
+  var CHO=[[0,0],[-150,-50],[130,40],[-60,60],[170,-40]];
+  setInterval(function(){
+    if(!het)return;
+    yen++;if(yen<1)return;
+    document.body.classList.add('mo');$('che').style.transform='translate('+CHO[yen%CHO.length].join('px,')+'px)';
+  },60000);
+  setInterval(hoi,5000);      // phụ huynh vừa đổi số phút trên điện thoại thì bảng đổi theo
+  mo(sys&&sys.launchParams);
+})();
+</script>
+</body>
+</html>

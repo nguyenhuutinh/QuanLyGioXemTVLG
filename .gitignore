@@ -1,0 +1,13 @@
+# Dữ liệu riêng của từng nhà: mã PIN, khoá ghép với TV, mã Developer Mode, sổ giờ, nhật ký
+du_lieu/
+*.log
+*.tam
+
+__pycache__/
+*.pyc
+.DS_Store
+.venv/
+node_modules/
+dung_3d/ra/
+dung_3d/ra_chon/
+dung_3d/phong.ttf

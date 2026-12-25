@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Giờ xem TV</title>
+<style>
+/* Hình 3D dựng sẵn trong Blender (thư mục h). --s: cỡ của cả cụm, 1 = cao khoảng 100px trên khung 1080p */
+:root{--s:.74}
+html,body{margin:0;background:transparent;overflow:hidden}
+#dh{position:absolute;top:34px;right:46px;transition:transform 2s;opacity:.94}
+#dh.gap,#dh.het{opacity:1}
+#dh.an{display:none}
+.tam{position:relative;height:calc(86px*var(--s));min-width:calc(150px*var(--s));padding:0 calc(34px*var(--s)) 0 calc(84px*var(--s));display:flex;align-items:center;justify-content:center}
+.nen{position:absolute;left:calc(-40px*var(--s));right:calc(-40px*var(--s));top:calc(-42px*var(--s));height:calc(170px*var(--s));box-sizing:border-box;border:0 solid;border-width:0 calc(90px*var(--s));opacity:0;transition:opacity .8s}
+.n0{border-image:url(h/nen0.webp) 0 135 fill stretch}.n2{border-image:url(h/nen2.webp) 0 135 fill stretch}
+.b0 .n0,.b1 .n0,.b2 .n2{opacity:1}
+#so{position:relative;top:calc(-4px*var(--s));display:flex;align-items:center;white-space:nowrap}
+#so img{display:block;flex:none;width:calc(84px*var(--s));height:calc(104px*var(--s));margin:0 calc(-15.5px*var(--s))}
+#so img.hai{margin:0 calc(-25px*var(--s))}
+#so img.phut{width:calc(140px*var(--s));height:calc(96px*var(--s));margin:calc(19px*var(--s)) calc(-20px*var(--s)) 0 calc(-8px*var(--s))}
+#so img.hetgio{width:calc(270px*var(--s));height:calc(116px*var(--s));margin:0 calc(-26px*var(--s)) 0 calc(-22px*var(--s))}
+.dho{position:absolute;left:calc(-62px*var(--s));top:calc(-54px*var(--s));width:calc(170px*var(--s));height:calc(190px*var(--s));transform-origin:50% 60%}
+.dho>img{position:absolute;left:0;top:0;width:100%;height:100%}
+.dho .num{left:calc(71px*var(--s));top:calc(66px*var(--s));width:calc(28px*var(--s));height:calc(28px*var(--s))}
+#banh{position:absolute;left:calc(54px*var(--s));top:calc(53px*var(--s));width:calc(62px*var(--s));height:calc(56.6px*var(--s));border-radius:50%;--m:#19a583;--m2:#0e7d63;
+ background:conic-gradient(rgba(0,0,0,0) 0,var(--m) 1.5deg,var(--m) var(--g),rgba(0,0,0,0) calc(var(--g) + 2deg))}
+#banh:after{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 36% 26%,rgba(255,255,255,.34),transparent 52%)}
+.b1 #banh{--m:#ff8a00}.b2 #banh{--m:#e03426}
+@keyframes lac{0%,70%,100%{transform:rotate(0)}76%,88%{transform:rotate(-7deg)}82%,94%{transform:rotate(7deg)}}
+#dh.het .dho{animation:lac 1.6s ease-in-out infinite}
+</style>
+</head>
+<body>
+<div id="dh" class="an b0"><div class="tam"><i class="nen n0"></i><i class="nen n2"></i><span id="so"></span></div>
+<div class="dho"><img src="h/dongho.webp" alt=""><div id="banh"></div><img class="num" src="h/num.webp" alt=""></div></div>
+<script>
+/* Ô nhỏ hiện số phút còn lại. Không nhận remote, không lấy tiêu điểm, app bên dưới vẫn chạy.
+   Cách biến cửa sổ thành ô nổi: theo dự án iDaddyCz/ha-lg-webos-pip (giấy phép MIT). */
+(function(){
+  'use strict';
+  var sys=window.webOSSystem||window.PalmSystem||null, o=document.getElementById('dh');
+  var url='', con=0, dem=false, hien=false, nhanLuc=0, mocLuc=0;
+
+  function no(){
+    if(!sys)return;
+    try{
+      if(sys.setWindowProperty){
+        sys.setWindowProperty('_WEBOS_WINDOW_TYPE','_WEBOS_WINDOW_TYPE_FLOATING');
+        sys.setWindowProperty('needFocus','false');
+      }
+      if(sys.setInputRegion)sys.setInputRegion([{x:0,y:0,width:0,height:0}]);
+      if(sys.keepAlive)sys.keepAlive(true);
+    }catch(e){}
+  }
+  function noLai(){no();[60,300,1000].forEach(function(t){setTimeout(no,t)})}
+
+  function gio(){return window.performance&&performance.now?performance.now()/1000:Date.now()/1000}
+
+  function doan(){return con-(dem?gio()-mocLuc:0)}
+
+  // Ghép số từ hình có sẵn; chỉ đổi hình nào khác, để TV không phải vẽ lại cả cụm mỗi giây
+  var so=document.getElementById('so'), banh=document.getElementById('banh'), cu='';
+  function ghep(chu){
+    var ds=chu==='Hết giờ'?['hetgio']:chu.replace(' phút','').split('').map(function(k){return 't'+(k===':'?'c':k)});
+    if(/phút/.test(chu))ds.push('phut');
+    while(so.children.length>ds.length)so.removeChild(so.lastChild);
+    ds.forEach(function(t,i){
+      var e=so.children[i]||so.appendChild(new Image()), l=/c$/.test(t)?'hai':t.length>2?t:'';
+      if(e.dataset.t!==t){e.dataset.t=t;e.className=l;e.alt='';e.src='h/'+t+'.webp'}
+    });
+  }
+  function dat(lop,bac,chu,s){
+    var k=lop+bac+chu;
+    if(k===cu)return;
+    cu=k;o.className=lop+' b'+bac;o.setAttribute('aria-label',chu);
+    ghep(chu);
+    banh.style.setProperty('--g',(Math.min(1,s/3600)*360).toFixed(1)+'deg');
+    banh.style.opacity=s>0?1:0;
+  }
+
+  function ve(){
+    var troi=gio()-nhanLuc;
+    if(!hien||!nhanLuc||troi>35){o.className='an';cu='';return}      // mất liên lạc thì ẩn, không hiện số cũ
+    var s=Math.max(0,Math.round(doan()));
+    if(s<=0)dat('gap het',2,'Hết giờ',0);
+    else if(s<=300)dat(s<=60?'gap het':'gap',s<=60?2:1,Math.floor(s/60)+':'+('0'+s%60).slice(-2),s);
+    else dat('',0,Math.ceil(s/60)+' phút',s);
+  }
+
+  function hoi(){
+    if(!url)return;
+    var x=new XMLHttpRequest();
+    x.open('GET',url,true);x.timeout=6000;
+    x.onload=function(){
+      try{var d=JSON.parse(x.responseText)}catch(e){return}
+      if(x.status!==200||typeof d.con!=='number')return;
+      // Mac mini vài giây mới cộng một lần, lệch chút thì giữ nhịp đang đếm cho số khỏi nhảy lùi
+      if(!(dem&&d.dem&&mocLuc&&Math.abs(d.con-doan())<=5)){con=d.con;mocLuc=gio()}
+      dem=!!d.dem;hien=!!d.hien;nhanLuc=gio();ve();
+    };
+    x.send();
+  }
+
+  function mo(p){
+    noLai();
+    if(typeof p==='string'){try{p=JSON.parse(p)}catch(e){p={}}}
+    try{
+      if(p&&p.url)localStorage.setItem('url',p.url);
+      url=(p&&p.url)||localStorage.getItem('url')||url;
+    }catch(e){url=(p&&p.url)||url}
+    hoi();
+  }
+
+  // Nhích chỗ mỗi 2 phút để đỡ lưu ảnh trên OLED
+  var buoc=0,CHO=[[0,0],[-26,10],[-52,0],[-40,22],[-14,28],[-60,34],[-8,14]];
+  setInterval(function(){buoc=(buoc+1)%CHO.length;o.style.transform='translate('+CHO[buoc][0]+'px,'+CHO[buoc][1]+'px)'},120000);
+
+  // Nạp sẵn mọi hình để lúc đổi số không bị chớp
+  'tc phut hetgio'.split(' ').concat('0123456789'.split('').map(function(k){return 't'+k}))
+    .forEach(function(t){var i=new Image();i.src='h/'+t+'.webp';(window.NAP=window.NAP||[]).push(i)});
+
+  document.addEventListener('webOSRelaunch',function(e){mo(e.detail||(sys&&sys.launchParams))});
+  setInterval(ve,1000);setInterval(hoi,10000);
+  mo(sys&&sys.launchParams);
+})();
+</script>
+</body>
+</html>

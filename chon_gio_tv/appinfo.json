@@ -1,0 +1,15 @@
+{
+  "id": "com.gioxemtv.chon",
+  "version": "1.1.0",
+  "vendor": "Gio Xem TV",
+  "type": "web",
+  "main": "index.html",
+  "title": "Chọn giờ YouTube",
+  "icon": "icon.png",
+  "largeIcon": "largeIcon.png",
+  "bgColor": "#232878",
+  "resolution": "1920x1080",
+  "noSplashOnLaunch": true,
+  "spinnerOnLaunch": false,
+  "disableBackHistoryAPI": true
+}

@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>Giờ xem TV</title>
+<style>
+:root{--nen:#f4f1ea;--the:#fffdf8;--chu:#23211c;--mo:#6b665b;--vien:#ddd6c8;--chinh:#1f6f5c;--chinh-chu:#fff;--do:#b23a2a;--thanh:#e6dfd0}
+@media(prefers-color-scheme:dark){:root{--nen:#171a19;--the:#202523;--chu:#eeebe3;--mo:#a5a196;--vien:#363d3a;--chinh:#5cc2a6;--chinh-chu:#0d1f1a;--do:#f0806f;--thanh:#343b38}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--nen);color:var(--chu);font:17px/1.45 -apple-system,system-ui,sans-serif;-webkit-text-size-adjust:100%}
+main{max-width:26rem;margin:0 auto;padding:max(1.25rem,env(safe-area-inset-top)) 1.25rem 2.5rem}
+h1{font-size:1rem;font-weight:600;margin:0 0 .25rem}
+.mo{color:var(--mo);font-size:.94rem;margin:0}
+.so{font-size:4.5rem;font-weight:700;line-height:1;letter-spacing:-.03em;margin:2.25rem 0 .5rem;font-variant-numeric:tabular-nums}
+.so small{font-size:1.4rem;font-weight:600;letter-spacing:0;margin-left:.35rem}
+.so.chu{font-size:2.6rem;line-height:1.1}
+.thanh{height:.6rem;border-radius:1rem;background:var(--thanh);overflow:hidden;margin:1.1rem 0 .6rem}
+.thanh i{display:block;height:100%;background:var(--chinh);border-radius:inherit}
+.nut{display:grid;gap:.7rem;margin:1.6rem 0}
+button{font:inherit;font-weight:600;min-height:3.4rem;border-radius:.9rem;border:1.5px solid var(--vien);background:var(--the);color:var(--chu);padding:.5rem 1rem;touch-action:manipulation}
+button:active{opacity:.7}button:disabled{opacity:.5}
+button:focus-visible,input:focus-visible{outline:3px solid var(--chinh);outline-offset:2px}
+.dat{margin:1.8rem 0 0}.dat .mo{margin-top:.6rem}
+.moc{display:grid;grid-template-columns:repeat(4,1fr);gap:.6rem;margin:.6rem 0}
+.moc button{background:var(--chinh);border-color:var(--chinh);color:var(--chinh-chu);font-size:1.35rem;padding:.4rem 0;font-variant-numeric:tabular-nums}
+#fd{display:flex;gap:.6rem}#fd input{flex:1;min-width:0;min-height:3rem;margin:0;font-size:1.05rem;letter-spacing:0;text-align:left;padding:0 1rem}#fd button{width:auto;min-height:3rem;padding:0 1.3rem}
+.c{background:var(--chinh);border-color:var(--chinh);color:var(--chinh-chu)}
+.d{color:var(--do)}
+ul{list-style:none;margin:.4rem 0 0;padding:0}
+li{display:flex;justify-content:space-between;gap:1rem;padding:.55rem 0;border-top:1px solid var(--vien)}
+li span:first-child{overflow-wrap:anywhere}li span:last-child{white-space:nowrap;color:var(--mo)}
+input{font:inherit;font-size:1.6rem;text-align:center;letter-spacing:.3em;width:100%;min-height:3.6rem;border-radius:.9rem;border:1.5px solid var(--vien);background:var(--the);color:var(--chu);margin:1.5rem 0 .7rem}
+form button{width:100%}
+.bao{position:fixed;left:50%;bottom:max(1.4rem,env(safe-area-inset-bottom));transform:translate(-50%,1rem);width:max-content;max-width:calc(100% - 2.5rem);margin:0;padding:.8rem 1.2rem;border-radius:.9rem;background:var(--chu);color:var(--nen);font-weight:600;text-align:center;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
+.bao.co{opacity:1;transform:translate(-50%,0)}
+.loi{color:var(--do);min-height:1.5em;margin:.6rem 0 0}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main id="cua" hidden>
+  <h1>Giờ xem TV</h1>
+  <p class="mo"><label for="pin">Nhập mã PIN của ba mẹ. Máy này sẽ được nhớ 90 ngày.</label></p>
+  <form id="f">
+    <input id="pin" type="password" inputmode="numeric" autocomplete="current-password" required>
+    <button class="c">Mở</button>
+  </form>
+  <p class="loi" id="loi1" role="alert"></p>
+</main>
+<main id="bang" hidden>
+  <h1>Giờ xem TV</h1>
+  <p class="mo" id="tv" aria-live="polite"></p>
+  <p class="so" id="so"></p>
+  <div class="thanh"><i id="day"></i></div>
+  <p class="mo" id="chi"></p>
+  <section class="dat">
+    <h1 id="td">Cho xem từ bây giờ</h1>
+    <div class="moc">
+      <button data-lenh="dat" data-phut="15">15</button><button data-lenh="dat" data-phut="30">30</button>
+      <button data-lenh="dat" data-phut="45">45</button><button data-lenh="dat" data-phut="60">60</button>
+    </div>
+    <form id="fd"><input id="sp" type="number" inputmode="numeric" min="1" max="600" step="1" placeholder="Số phút khác" aria-label="Số phút khác" required><button>Đặt</button></form>
+    <p class="mo">Bấm là bỏ số cũ, con còn đúng chừng ấy phút.</p>
+  </section>
+  <div class="nut">
+    <button data-lenh="them30">Thêm 30 phút</button>
+    <button id="nl"></button>
+    <button id="nguon"></button>
+  </div>
+  <section id="kchon"><h1>Mở YouTube trên TV</h1><p class="mo" id="ychon"></p><div class="nut"><button id="nchon"></button></div></section>
+  <p class="bao" id="bao" role="status"></p>
+  <p class="loi" id="loi2" role="alert"></p>
+  <section id="kapp"><h1>Hôm nay đã xem</h1><ul id="app"></ul></section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const phut=s=>s>0&&s<60?"dưới 1 phút":Math.floor(s/60)+" phút";
+function hien(ma){$("cua").hidden=ma!=="cua";$("bang").hidden=ma!=="bang"}
+async function goi(duong,than){
+  const r=await fetch(duong,than?{method:"POST",headers:{"Content-Type":"application/json","X-Gio-Xem":"1"},body:JSON.stringify(than)}:{});
+  const d=await r.json().catch(()=>({}));
+  return {ma:r.status,d};
+}
+function ve(t){
+  hien("bang");
+  $("tv").textContent={dang_xem:t.app?"TV đang mở "+t.app:"TV đang bật",tat:"TV đang tắt hoặc nghỉ",
+    khong_thay:"Không thấy TV: đang tắt hẳn hoặc rớt mạng",
+    chua_ghep:"TV đã bỏ ghép nối với máy Mac. Chạy lại lệnh cài trên máy Mac."}[t.tv]||"";
+  const so=$("so");so.textContent="";
+  so.className=t.nguoi_lon_con||!t.con_lai?"so chu":"so";
+  if(t.nguoi_lon_con)so.textContent="Người lớn đang xem";
+  else if(!t.con_lai)so.textContent={ngoai_gio:"Ngoài giờ xem",phien:"Hết số phút đã chọn"}[t.het]||"Hết giờ hôm nay";
+  else{so.textContent=Math.ceil(t.con_lai/60);const k=document.createElement("small");k.textContent="phút còn lại";so.append(k)}
+  $("day").style.width=(t.han_muc?Math.min(100,100*t.da_xem/t.han_muc):100)+"%";
+  $("chi").textContent=t.nguoi_lon_con
+    ?"Không tính giờ, không tự tắt. Tự hết sau "+phut(t.nguoi_lon_con)+", hoặc khi TV tắt 10 phút."
+    :"Đã xem "+phut(t.da_xem)+" / "+phut(t.han_muc)+". Giờ xem: "+t.gio+"."
+      +(t.con_ngay-t.con_lai>60?" Số trên là của lần xem này, cả ngày còn "+phut(t.con_ngay)+".":"");
+  $("nl").textContent=t.nguoi_lon_con?"Hết giờ người lớn":"Người lớn đang xem";
+  $("nl").dataset.lenh=t.nguoi_lon_con?"het_nguoi_lon":"nguoi_lon";
+  const ng=$("nguon"),dang=t.dang_bat==="dang_bat";
+  ng.textContent=dang?"Đang bật TV…":t.tv_bat?"Tắt TV ngay":"Bật TV";
+  ng.className=t.tv_bat?"d":"";ng.dataset.lenh=t.tv_bat?"tat":"bat";ng.disabled=dang||ban;
+  const c=t.chon_gio;
+  $("kchon").hidden=c==="khong";
+  $("ychon").textContent={bat:"Con phải chọn 5, 10 hoặc 15 phút rồi mới xem được. Hết số phút đó màn che hiện lên.",
+    tat:"Đang không hỏi. Con xem bằng số phút còn lại trong ngày.",chua_cai:"Đang chờ cài bảng chọn lên TV.",
+    hong:"Bảng không hiện lên được nên hôm nay thôi hỏi, và hết giờ thì TV tắt hẳn."}[c]||"";
+  $("nchon").textContent=c==="tat"||c==="hong"?"Bắt chọn số phút":"Thôi bắt chọn số phút";
+  $("nchon").dataset.lenh=c==="tat"||c==="hong"?"chon_bat":"chon_tat";
+  $("loi2").textContent=t.loi_cau_hinh?"File cài đặt đang sai, tạm dùng mức cũ: "+t.loi_cau_hinh:"";
+  if(!t.loi_cau_hinh){
+    if(t.dang_bat==="khong_len")$("loi2").textContent="Đã gọi mà TV không lên. Trên TV, kiểm tra mục Wake on LAN hoặc Bật qua Wi-Fi.";
+    else if(t.dong_ho==="hong")$("loi2").textContent="Đồng hồ ở góc TV bị lỗi nên đã tắt hôm nay. Giờ xem vẫn được giới hạn.";
+    else if(t.dong_ho==="mat_dev")$("loi2").textContent="Developer Mode trên TV đã tắt nên đồng hồ không hiện. Bật lại trên TV rồi chạy cai_dong_ho.sh. Giờ xem vẫn được giới hạn.";
+    else if(t.dong_ho!=="khong"&&t.dev_con!==null&&t.dev_con<168)
+      $("loi2").textContent="Developer Mode trên TV còn "+t.dev_con+" giờ. Mở app Developer Mode, bấm EXTEND.";
+  }
+  $("app").replaceChildren(...t.theo_app.map(([ten,s])=>{
+    const li=document.createElement("li");
+    for(const x of [ten,phut(s)]){const e=document.createElement("span");e.textContent=x;li.append(e)}
+    return li}));
+  $("kapp").hidden=!t.theo_app.length;
+}
+let ban=false;
+async function xem(){
+  if(ban||document.hidden)return;
+  try{const {ma,d}=await goi("/trang-thai");if(ban)return;
+    if(ma===200)ve(d);else if(ma===401)hien("cua")}
+  catch(e){if($("bang").hidden&&$("cua").hidden)hien("bang");$("loi2").textContent="Không nối được với máy Mac."}
+}
+let hen;
+function nhan(chu,lau=3500){const b=$("bao");b.textContent=chu;b.classList.add("co");clearTimeout(hen);hen=setTimeout(()=>b.classList.remove("co"),lau)}
+const NOI={them30:"Đã thêm 30 phút",nguoi_lon:"Không tính giờ nữa",het_nguoi_lon:"Đã tính giờ lại",tat:"Đang tắt TV",bat:"Đang gọi TV dậy",
+  chon_bat:"Mở YouTube là phải chọn số phút",chon_tat:"Đã thôi hỏi số phút"};
+const moiNut=()=>document.querySelectorAll("#bang button");
+async function bam(than){
+  let dl;ban=true;moiNut().forEach(x=>x.disabled=true);
+  try{const {ma,d}=await goi("/lenh",than);
+    if(ma===200){dl=d;nhan(than.lenh==="dat"?"Đã đặt "+than.phut+" phút"+(d.tv_bat?"":", TV bật lên mới trừ giờ"):NOI[than.lenh])}
+    else if(ma===401)hien("cua");else nhan(d.loi||"Chưa làm được, thử lại.",7000)}
+  catch(e){nhan("Không nối được với máy Mac.",7000)}
+  ban=false;moiNut().forEach(x=>x.disabled=false);
+  if(dl)ve(dl);
+}
+document.querySelectorAll("#bang [data-lenh],#nl,#nguon,#nchon").forEach(b=>b.onclick=()=>
+  bam(b.dataset.phut?{lenh:b.dataset.lenh,phut:+b.dataset.phut}:{lenh:b.dataset.lenh}));
+$("fd").onsubmit=e=>{e.preventDefault();const n=Math.round(+$("sp").value);$("sp").value="";$("sp").blur();bam({lenh:"dat",phut:n})};
+$("f").onsubmit=async e=>{e.preventDefault();$("loi1").textContent="";
+  try{const {ma,d}=await goi("/vao",{pin:$("pin").value.trim()});
+    $("pin").value="";
+    if(ma===200)xem();else $("loi1").textContent=d.loi||"Chưa vào được, thử lại."}
+  catch(e){$("loi1").textContent="Không nối được với máy Mac."}};
+document.addEventListener("visibilitychange",xem);
+xem();setInterval(xem,5000);
+</script>
+</body>
+</html>
