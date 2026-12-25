@@ -83,7 +83,7 @@ Mở YouTube là bảng này đè lên. Con chọn 5, 10 hoặc 15 phút bằng 
 | | Tình trạng |
 |---|---|
 | LG OLED C5, webOS 25, Mac mini | Đang dùng hằng ngày ở nhà tác giả |
-| Màn che hết giờ (mục 5) | Mới kiểm bằng TV giả lập, chưa xác nhận trên TV thật |
+| Màn che hết giờ (mục 5) | Che được trên TV thật với YouTube và HDMI. Có lúc TV tự nhảy về HDMI cứ vài giây một lần và màn che phải phủ lại liên tục, đang tìm nguyên nhân |
 | Tự gia hạn Developer Mode | Đọc được số giờ còn lại từ LG, lần gia hạn thật đầu tiên chưa tới |
 | TV LG đời khác | Chưa thử. Chạy được hay không, nhờ bạn mở Issue báo giúp |
 | Linux, Windows | Chưa có bộ cài. Bộ cài hiện tại dùng `launchd` của macOS |

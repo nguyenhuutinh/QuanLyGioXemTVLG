@@ -32,7 +32,7 @@ The second script needs Node.js on the Mac, plus LG's **Developer Mode** app on 
 
 ## Good to know
 
-- Used daily on one LG OLED C5 (webOS 25). Other models are untested. The time's-up cover has so far only been tested against a simulated TV.
+- Used daily on one LG OLED C5 (webOS 25). Other models are untested. The time's-up cover works there, but on an HDMI input the TV sometimes jumped back every few seconds and had to be covered again. The cause is still unknown.
 - Unplugging the TV from the network defeats the limit for HDMI inputs.
 - The control page is plain HTTP for home networks. Do not expose it to the Internet.
 - PIN, TV pairing key and logs live in `du_lieu/`, which is git-ignored. Never share that folder.
