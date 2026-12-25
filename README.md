@@ -37,7 +37,7 @@ Mở bằng trình duyệt khi điện thoại bắt Wi-Fi ở nhà, có mã PIN
 | **Tắt TV / Bật TV** | Tắt qua mạng, bật bằng Wake-on-LAN |
 | **Hỏi số phút khi mở YouTube** | Bật hoặc tắt bảng chọn ở mục 4 |
 
-Khối đầu trang đổi màu theo tình trạng: chàm là đang tính giờ cho con, xanh ngọc là người lớn xem, đỏ là hết giờ. Có sẵn nền tối. Bên dưới là danh sách hôm nay con xem app nào, bao lâu.
+Dòng chữ lớn ở đầu trang đổi màu khi người lớn đang xem hoặc khi hết giờ. Có sẵn nền sáng và nền tối, theo cài đặt của máy. Bên dưới là danh sách hôm nay con xem app nào, bao lâu.
 
 ### 3. Đồng hồ đếm ngược ở góc TV
 

@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
-<meta name="theme-color" content="#262b80">
+<meta name="theme-color" content="#dfe2f6" media="(prefers-color-scheme:light)">
+<meta name="theme-color" content="#4552b9" media="(prefers-color-scheme:dark)">
 <title>Giờ xem TV</title>
 <style>
-/* Cùng kiểu với đồng hồ và bảng chọn trên TV: khối chàm, chữ kem, đồng hồ 3D.
-   Màu khối đầu trang nói trạng thái: chàm = đang tính giờ cho con, xanh ngọc = người lớn, đỏ = hết giờ. */
-:root{--nen:#eceefa;--the:#fff;--chu:#1b1e4b;--mo:#5a5f8c;--vien:#d5d9f0;--chinh:#0b7f63;--chinh-chu:#fff;--do:#b8301f;--ranh:#e2e5f6;
---khoi:#262b80;--khoi-chu:#fff6e6;--khoi-mo:#c9cdf6;--khoi-sang:rgba(255,255,255,.14);--banh:#19a583}
-@media(prefers-color-scheme:dark){:root{--nen:#0f1130;--the:#1a1d47;--chu:#eceefd;--mo:#a7acd9;--vien:#343970;--chinh:#35c49d;--chinh-chu:#06231b;--do:#ff9284;--ranh:#2b2f63}}
+/* Cùng kiểu với đồng hồ và bảng chọn trên TV: chữ tròn, đồng hồ 3D.
+   Khối đầu trang giữ một màu; chỉ dòng chữ lớn đổi màu khi người lớn xem hoặc hết giờ. */
+:root{--nen:#f2f3fa;--the:#ffffff;--chu:#22254a;--mo:#5f6388;--vien:#d9dcee;--chinh:#3d4494;--chinh-chu:#ffffff;--do:#b23a2a;--ranh:#e2e4f1;--tat:#a9adc9;--khoi:#dfe2f6;--khoi-chu:#22254a;--khoi-mo:#525780;--nut:#3d4494;--nut-chu:#ffffff;--mau-het:#b23a2a;--mau-lon:#3d4494;--khoi-sang:rgba(40,40,70,.12);--banh:#19a583}
+@media(prefers-color-scheme:dark){:root{--nen:#2b3174;--the:#373e8a;--chu:#f8f8ff;--mo:#c6cbf1;--vien:#525bac;--chinh:#ffd166;--chinh-chu:#2a1f05;--do:#ffc0b4;--ranh:#424a97;--tat:#7680c8;--khoi:#4552b9;--khoi-chu:#fffaf0;--khoi-mo:#dfe3fc;--nut:#5663cc;--nut-chu:#ffffff;--mau-het:#ffd2c7;--mau-lon:#ffd98a;--khoi-sang:rgba(255,255,255,.13)}}
 *{box-sizing:border-box}
 html{background:var(--nen)}
 body{margin:0;background:var(--nen);color:var(--chu);font:17px/1.45 -apple-system,system-ui,sans-serif;-webkit-text-size-adjust:100%}
@@ -28,8 +28,8 @@ button:disabled{opacity:.5;cursor:default}
 /* khối đầu trang */
 .khoi{background:var(--khoi);color:var(--khoi-chu);padding:max(1rem,env(safe-area-inset-top)) 1.25rem 1.5rem;border-radius:0 0 2rem 2rem;transition:background .4s}
 .khoi :focus-visible{outline-color:var(--khoi-chu)}
-.lon{--khoi:#0a6650;--khoi-mo:#c5ecdf}
-.het{--khoi:#a32c20;--khoi-mo:#ffd9d1}
+.lon .so{color:var(--mau-lon)}
+.het .so{color:var(--mau-het)}
 .dau{display:flex;align-items:center;justify-content:space-between;gap:1rem;min-height:2.75rem}
 .dau p{font-size:.94rem;color:var(--khoi-mo);overflow-wrap:anywhere}
 .nguon{flex:none;min-height:2.75rem;padding:0 1.1rem;border:0;border-radius:2rem;background:var(--khoi-sang);color:var(--khoi-chu);font-weight:600}
@@ -48,9 +48,10 @@ button:disabled{opacity:.5;cursor:default}
 .phan{padding:1.6rem 1.25rem max(5.5rem,env(safe-area-inset-bottom));display:grid;gap:1.9rem}
 .loi{border-radius:1rem;padding:.85rem 1rem;background:var(--the);border:1.5px solid var(--do);color:var(--do);font-weight:600}
 .moc{display:grid;grid-template-columns:repeat(4,1fr);gap:.6rem;margin:.8rem 0 .6rem}
-.moc button{min-height:4.2rem;border:0;border-radius:1.1rem;background:var(--chinh);color:var(--chinh-chu);font-size:1.9rem;line-height:1;padding:.35rem 0 0}
+.moc button{min-height:4.2rem;border:0;border-radius:1.1rem;background:var(--nut);color:var(--nut-chu);font-size:1.9rem;line-height:1;padding:.35rem 0 0}
 .moc button:active,.phu:active{opacity:.7}
 #fd{display:flex;gap:.6rem}
+input::placeholder{color:var(--mo);opacity:1}
 input{min-width:0;border-radius:1rem;border:1.5px solid var(--vien);background:var(--the)}
 #fd input{flex:1;min-height:3.1rem;padding:0 1rem}
 .phu{min-height:3.1rem;padding:0 1.2rem;border-radius:1rem;border:1.5px solid var(--vien);background:var(--the);font-weight:600}
@@ -59,7 +60,7 @@ input{min-width:0;border-radius:1rem;border:1.5px solid var(--vien);background:v
 .ct:first-child{border-top:0;padding-top:0}
 .ct:last-child{padding-bottom:0}
 .ct span{flex:1}.ct b{display:block;font-weight:600}
-.ct i{flex:none;position:relative;width:3.3rem;height:2rem;border-radius:1rem;background:var(--mo);transition:background .2s}
+.ct i{flex:none;position:relative;width:3.3rem;height:2rem;border-radius:1rem;background:var(--tat);transition:background .2s}
 .ct i:after{content:"";position:absolute;left:.2rem;top:.2rem;width:1.6rem;height:1.6rem;border-radius:50%;background:#fff;transition:transform .2s}
 .ct[aria-checked=true] i{background:var(--chinh)}
 .ct[aria-checked=true] i:after{transform:translateX(1.3rem)}
@@ -77,9 +78,9 @@ li i{display:block;height:.4rem;min-width:.4rem;margin-top:.3rem;border-radius:1
 #cua h1{font-size:2rem;line-height:1.2}
 #cua label{display:block;margin:.3rem 0 1.2rem;color:var(--khoi-mo);font-size:.94rem}
 #cua input{width:100%;min-height:3.8rem;border:0;background:var(--khoi-sang);font-size:1.7rem;text-align:center;letter-spacing:.3em}
-#cua button{width:100%;min-height:3.5rem;margin-top:.7rem;border:0;border-radius:1rem;background:var(--khoi-chu);color:#262b80;font-weight:700}
+#cua button{width:100%;min-height:3.5rem;margin-top:.7rem;border:0;border-radius:1rem;background:var(--khoi-chu);color:var(--khoi);font-weight:700}
 #cua :focus-visible{outline-color:var(--khoi-chu)}
-#loi1{min-height:1.5em;margin-top:.8rem;font-weight:600;color:#ffc4b8}
+#loi1{min-height:1.5em;margin-top:.8rem;font-weight:600;color:var(--mau-het)}
 
 @media(min-width:820px){
   #bang{display:grid;grid-template-columns:22rem minmax(0,30rem);justify-content:center;align-items:start;gap:2.5rem;padding:2.5rem 1.5rem}
